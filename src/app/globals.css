@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  --noir: #050505;
+  --gold: #c6a55c;
+  --old-gold: #8f7640;
+  --pearl: #f0f0f0;
+  --charcoal: #2e2c2a;
+  --stone: #d4cfc6;
+  --taupe: #8a8279;
+  --font-bodoni: "Bodoni Moda", Georgia, serif;
+  --font-jost: "Jost", Arial, sans-serif;
+
+  color-scheme: light;
+  background: var(--pearl);
+  color: var(--noir);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@theme inline {
+  --color-noir: var(--noir);
+  --color-gold: var(--gold);
+  --color-old-gold: var(--old-gold);
+  --color-pearl: var(--pearl);
+  --color-charcoal: var(--charcoal);
+  --color-stone: var(--stone);
+  --color-taupe: var(--taupe);
+  --font-display: var(--font-bodoni);
+  --font-body: var(--font-jost);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 360px;
+  margin: 0;
+  background: var(--pearl);
+  color: var(--noir);
+  font-family: var(--font-jost), sans-serif;
+  font-weight: 400;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--noir);
+}
+
+:focus-visible {
+  outline: 1px solid var(--noir);
+  outline-offset: 4px;
+}
+
+.surface-noir :focus-visible {
+  outline-color: var(--gold);
+}
+
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 400ms ease-out;
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.motion-image {
+  transition: transform 500ms ease-out;
+}
+
+.motion-image:hover {
+  transform: scale(1.03);
+}
+
+.filter-drawer-enter {
+  animation: filter-drawer-enter 350ms ease-out both;
+}
+
+@keyframes filter-drawer-enter {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
