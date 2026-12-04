@@ -1,8 +1,20 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ProductCard } from "@/components/catalog/product-card";
 import { NewsletterPreview } from "@/components/forms/newsletter-preview";
 import { getCollections, getProducts } from "@/data/catalog";
 import { productCategories } from "@/types/catalog";
+
+export const metadata: Metadata = {
+  title: "Considered Menswear",
+  description:
+    "Quietly assured tailoring, considered for the shape of the day and the hours beyond it.",
+  openGraph: {
+    title: "Pixzle Couture | Considered Menswear",
+    description:
+      "A private atelier for the considered man. Discover tailored menswear from Pixzle Couture.",
+  },
+};
 
 export default function HomePage() {
   const allProducts = getProducts();

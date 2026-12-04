@@ -13,6 +13,7 @@ import "@fontsource/jost/500.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: {
     default: "Pixzle Couture | Considered Menswear",
     template: "%s | Pixzle Couture",
@@ -26,6 +27,14 @@ export const metadata: Metadata = {
       "A private atelier for the considered man. Discover tailored menswear from Pixzle Couture.",
     type: "website",
     locale: "en_NG",
+    siteName: "Pixzle Couture",
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pixzle Couture | Considered Menswear",
+    description:
+      "A private atelier for the considered man. Discover tailored menswear from Pixzle Couture.",
   },
 };
 

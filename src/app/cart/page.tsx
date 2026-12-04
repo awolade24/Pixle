@@ -3,6 +3,7 @@ import { CartPageContent } from "@/components/cart/cart-page-content";
 export const metadata = {
   title: "Your bag",
   description: "Review your selected Pixzle Couture pieces.",
+  robots: { index: false, follow: false },
 };
 
 export default function CartPage() {

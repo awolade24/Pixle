@@ -1,4 +1,11 @@
 import Image from "next/image";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Design System",
+  description: "Pixzle Couture design tokens and component reference.",
+  robots: { index: false, follow: false },
+};
 
 const tokens = [
   { name: "Noir", variable: "--noir", className: "bg-noir" },
@@ -174,7 +181,7 @@ export default function DesignPage() {
             <label className="text-xs uppercase tracking-[0.12em] text-noir">
               Email address
               <input
-                className="mt-3 block h-12 w-full border border-noir/30 bg-pearl px-4 text-sm normal-case tracking-normal text-noir placeholder:text-taupe"
+                className="mt-3 block h-12 w-full border border-noir/30 bg-pearl px-4 text-sm normal-case tracking-normal text-noir placeholder:text-charcoal"
                 placeholder="name@example.com"
                 type="email"
               />

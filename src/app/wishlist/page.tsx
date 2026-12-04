@@ -3,6 +3,7 @@ import { WishlistPageContent } from "@/components/cart/wishlist-page-content";
 export const metadata = {
   title: "Wishlist",
   description: "The pieces you have kept close from Pixzle Couture.",
+  robots: { index: false, follow: false },
 };
 
 export default function WishlistPage() {

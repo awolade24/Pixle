@@ -42,6 +42,10 @@ export async function generateMetadata({
   return {
     title: categoryConfig.label,
     description: categoryDescriptions[categoryConfig.slug],
+    openGraph: {
+      title: `${categoryConfig.label} | Pixzle Couture`,
+      description: categoryDescriptions[categoryConfig.slug],
+    },
   };
 }
 

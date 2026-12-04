@@ -94,7 +94,7 @@ function Field({
 }
 
 const fieldClass =
-  "min-h-12 w-full border border-noir/25 bg-transparent px-3 text-sm text-noir placeholder:text-taupe focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-noir";
+  "min-h-12 w-full border border-noir/25 bg-transparent px-3 text-sm text-noir placeholder:text-charcoal focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-noir";
 
 function ErrorSummary({ message }: { message: string }) {
   return (
@@ -502,7 +502,7 @@ export function CheckoutFlow() {
                 className={`border-b py-4 text-center text-[8px] uppercase tracking-[0.12em] sm:text-[10px] ${
                   current || complete
                     ? "border-old-gold text-noir"
-                    : "border-transparent text-taupe"
+                    : "border-transparent text-charcoal"
                 }`}
                 key={label}
               >

@@ -133,7 +133,7 @@ export function MockPayment() {
   return (
     <section className="bg-pearl px-6 pb-24 md:px-10 md:pb-32">
       <div className="mx-auto max-w-3xl border-y border-noir/15 py-10 md:py-14">
-        <p className="text-[9px] uppercase tracking-[0.16em] text-old-gold">
+        <p className="text-[9px] uppercase tracking-[0.16em] text-charcoal">
           Test mode · no live payment will be taken
         </p>
         <h1 className="mt-4 font-display text-4xl tracking-[-0.04em] md:text-5xl">

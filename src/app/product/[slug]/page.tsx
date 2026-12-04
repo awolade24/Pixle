@@ -49,15 +49,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
     description: product.shortDescription,
     sku: product.slug,
     category: product.category,
-    image: product.images.flatMap((image) => (image.src ? [image.src] : [])),
+    ...(product.images.some((image) => image.src)
+      ? { image: product.images.flatMap((image) => (image.src ? [image.src] : [])) }
+      : {}),
+    brand: { "@type": "Brand", name: "Pixzle Couture" },
+    url: new URL(
+      `/product/${product.slug}`,
+      process.env.SITE_URL ?? "http://localhost:3000",
+    ).toString(),
     offers: {
       "@type": "Offer",
       priceCurrency: "NGN",
-      price: product.price,
+      price: String(product.price),
       availability: product.available
         ? "https://schema.org/InStock"
-        : "https://schema.org/PreOrder",
+        : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
+      url: new URL(
+        `/product/${product.slug}`,
+        process.env.SITE_URL ?? "http://localhost:3000",
+      ).toString(),
     },
   };
 

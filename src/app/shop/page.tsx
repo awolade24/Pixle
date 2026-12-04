@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import {
   ShopBrowser,
   ShopSkeleton,
@@ -6,10 +7,15 @@ import {
 } from "@/components/catalog/shop-browser";
 import { getProducts } from "@/data/catalog";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Shop",
   description:
     "Discover considered tailoring, knitwear, shirts and everyday pieces from Pixzle Couture.",
+  openGraph: {
+    title: "Shop | Pixzle Couture",
+    description:
+      "Discover considered tailoring, knitwear, shirts and everyday pieces from Pixzle Couture.",
+  },
 };
 
 export default function ShopPage() {

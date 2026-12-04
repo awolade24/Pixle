@@ -9,6 +9,7 @@ const footerLinks = [
       { label: "Shirts", href: "/shop/shirts" },
       { label: "Knitwear", href: "/shop/knitwear" },
       { label: "Lookbook", href: "/lookbook" },
+      { label: "The atelier", href: "/about" },
     ],
   },
   {
@@ -18,6 +19,7 @@ const footerLinks = [
       { label: "Shipping & returns", href: "/shipping-returns" },
       { label: "Fit guide", href: "/fit-guide" },
       { label: "Bespoke", href: "/bespoke" },
+      { label: "Questions", href: "/faq" },
     ],
   },
 ];
@@ -72,8 +74,14 @@ export function Footer() {
               A considered note
             </h2>
             <p className="mt-5 max-w-sm text-sm font-light leading-6 text-pearl/80">
-              Newsletter sign-up will be available soon.
+              Notes on cloth, the collection and the atelier.
             </p>
+            <Link
+              className="link-underline mt-5 inline-block text-[9px] uppercase tracking-[0.15em] text-gold"
+              href="/#newsletter"
+            >
+              Read the considered note
+            </Link>
           </div>
         </div>
         <div className="flex flex-col gap-5 pt-6 text-[10px] uppercase tracking-[0.12em] text-pearl/70 md:flex-row md:items-center md:justify-between">
