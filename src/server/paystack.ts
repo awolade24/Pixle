@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { isDemoMode } from "@/server/demo-mode";
 
 export type PaymentMode = "mock" | "paystack-test" | "paystack-live";
 
 export function getPaymentMode(): PaymentMode {
+  if (isDemoMode()) return "mock";
   const secret = process.env.PAYSTACK_SECRET_KEY;
   if (!secret) return "mock";
   if (secret.startsWith("sk_test_")) return "paystack-test";

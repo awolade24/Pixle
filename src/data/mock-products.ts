@@ -6,6 +6,7 @@ import {
   type ProductCategory,
   type ProductColor,
 } from "@/types/catalog";
+import { getProductImageSlots } from "@/config/images";
 
 const coreSizes = ["S", "M", "L", "XL", "XXL"];
 const trouserSizes = ["30", "32", "34", "36", "38"];
@@ -17,26 +18,6 @@ function colors(
   return options.map(([name, token]) => ({ name, token }));
 }
 
-function images(name: string) {
-  return [
-    {
-      src: null,
-      alt: `${name}, full-length studio portrait`,
-      caption: "Portrait / 01",
-    },
-    {
-      src: null,
-      alt: `${name}, close view of tailoring and finish`,
-      caption: "Detail / 02",
-    },
-    {
-      src: null,
-      alt: `${name}, fabric and construction close-up`,
-      caption: "Fabric / 03",
-    },
-  ];
-}
-
 type ProductSeed = Omit<Product, "images" | "stockQuantity"> & {
   stockQuantity?: number;
 };
@@ -45,7 +26,7 @@ function product(seed: ProductSeed): Product {
   return {
     ...seed,
     stockQuantity: seed.stockQuantity ?? (seed.available ? 8 : 0),
-    images: images(seed.name),
+    images: getProductImageSlots(seed.slug, seed.name),
   };
 }
 

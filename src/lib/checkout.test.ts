@@ -14,9 +14,11 @@ import {
 } from "@/lib/checkout-calculations";
 import { LocalFileCheckoutRepository } from "@/server/order-repository";
 import { processPaystackWebhook } from "@/server/paystack-webhook";
-import { verifyPaystackSignature } from "@/server/paystack";
+import { getPaymentMode, verifyPaystackSignature } from "@/server/paystack";
+import { isHoneypotFilled } from "@/server/honeypot";
 import { settlePaymentAndNotify } from "@/server/payment-settlement";
 import { createRateLimiter } from "@/server/rate-limit";
+import { getLocalJsonFallbackPath } from "@/server/local-json-storage";
 import type { CheckoutLineInput } from "@/types/checkout";
 import type { Product } from "@/types/catalog";
 
@@ -422,4 +424,47 @@ test("checkout rate limiter allows the configured count and rejects excess reque
   assert.equal(blocked.retryAfterSeconds, 60);
   assert.equal(limiter.consume("orders:client-b", 2, 60_000, 10_002).allowed, true);
   assert.equal(limiter.consume("orders:client-a", 2, 60_000, 70_000).allowed, true);
+});
+
+test("local JSON storage falls back when the project directory is not writable", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "pixzle-storage-fallback-"));
+  const blockedDirectory = path.join(directory, "not-a-directory");
+  const previousWarning = console.warn;
+  console.warn = () => undefined;
+  await writeFile(blockedDirectory, "occupied");
+  try {
+    const repository = new LocalFileCheckoutRepository(blockedDirectory);
+    const order = await createPaystackOrder(repository);
+    assert.equal((await repository.getOrder(order.orderNumber))?.status, "pending");
+  } finally {
+    const fallbackFile = getLocalJsonFallbackPath(
+      path.join(blockedDirectory, "checkout.json"),
+    );
+    if (fallbackFile) {
+      await rm(path.dirname(fallbackFile), { recursive: true, force: true });
+    }
+    console.warn = previousWarning;
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("demo mode always selects mock payments when Paystack keys are configured", () => {
+  const previousDemoMode = process.env.DEMO_MODE;
+  const previousSecret = process.env.PAYSTACK_SECRET_KEY;
+  process.env.DEMO_MODE = "true";
+  process.env.PAYSTACK_SECRET_KEY = "sk_test_demo_override";
+  try {
+    assert.equal(getPaymentMode(), "mock");
+  } finally {
+    if (previousDemoMode === undefined) delete process.env.DEMO_MODE;
+    else process.env.DEMO_MODE = previousDemoMode;
+    if (previousSecret === undefined) delete process.env.PAYSTACK_SECRET_KEY;
+    else process.env.PAYSTACK_SECRET_KEY = previousSecret;
+  }
+});
+
+test("enquiry honeypot detects filled values and accepts an empty field", () => {
+  assert.equal(isHoneypotFilled("automated submission"), true);
+  assert.equal(isHoneypotFilled("  "), false);
+  assert.equal(isHoneypotFilled(undefined), false);
 });

@@ -5,6 +5,7 @@ import { ProductDetails } from "@/components/product/product-details";
 import { getProductBySlug, getProducts } from "@/data/catalog";
 import { formatPrice } from "@/lib/currency";
 import { products } from "@/data/mock-products";
+import { findLocalImage } from "@/server/image-assets";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -49,13 +50,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
     description: product.shortDescription,
     sku: product.slug,
     category: product.category,
-    ...(product.images.some((image) => image.src)
-      ? { image: product.images.flatMap((image) => (image.src ? [image.src] : [])) }
+    ...(product.images.some((image) => image.src && findLocalImage(image.src))
+      ? {
+          image: product.images.flatMap((image) => {
+            const availableImage = image.src && findLocalImage(image.src);
+            return availableImage ? [new URL(availableImage, process.env.SITE_URL || "http://localhost:3000").toString()] : [];
+          }),
+        }
       : {}),
     brand: { "@type": "Brand", name: "Pixzle Couture" },
     url: new URL(
       `/product/${product.slug}`,
-      process.env.SITE_URL ?? "http://localhost:3000",
+      process.env.SITE_URL || "http://localhost:3000",
     ).toString(),
     offers: {
       "@type": "Offer",
@@ -67,7 +73,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       itemCondition: "https://schema.org/NewCondition",
       url: new URL(
         `/product/${product.slug}`,
-        process.env.SITE_URL ?? "http://localhost:3000",
+        process.env.SITE_URL || "http://localhost:3000",
       ).toString(),
     },
   };

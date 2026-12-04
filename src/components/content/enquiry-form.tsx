@@ -26,6 +26,7 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
           phone: formData.get("phone"),
           subject: formData.get("subject"),
           message: formData.get("message"),
+          website: formData.get("website"),
         }),
       });
       const result = (await response.json()) as {
@@ -52,6 +53,10 @@ export function EnquiryForm({ kind }: { kind: EnquiryKind }) {
 
   return (
     <form className="space-y-6" onSubmit={submit}>
+      <label aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" htmlFor={`${kind}-website`}>
+        Leave this field blank
+        <input autoComplete="off" id={`${kind}-website`} name="website" tabIndex={-1} />
+      </label>
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block text-[9px] uppercase tracking-[0.15em] text-charcoal">
           Name

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EditorialPlaceholder, PageHero } from "@/components/content/page-hero";
+import { imageSlots } from "@/config/images";
 
 export const metadata: Metadata = {
   title: "The Atelier",
@@ -24,7 +25,12 @@ export default function AboutPage() {
       <section className="bg-pearl px-6 py-16 md:px-10 md:py-24">
         <div className="mx-auto grid max-w-[1440px] gap-10 md:grid-cols-12 md:items-center md:gap-16">
           <div className="md:col-span-6">
-            <EditorialPlaceholder className="aspect-[4/5]" label="The atelier / Hands at work" />
+            <EditorialPlaceholder
+              alt={imageSlots.atelier.alt}
+              className="aspect-[4/5]"
+              label="The atelier / Hands at work"
+              src={imageSlots.atelier.src}
+            />
           </div>
           <div className="md:col-span-6">
             <p className="text-[9px] uppercase tracking-[0.17em] text-charcoal">

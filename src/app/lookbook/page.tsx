@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EditorialPlaceholder, PageHero } from "@/components/content/page-hero";
+import { imageSlots } from "@/config/images";
 
 export const metadata: Metadata = {
   title: "Lookbook",
@@ -51,6 +52,7 @@ export default function LookbookPage() {
               <EditorialPlaceholder
                 className="aspect-[4/5] md:aspect-[5/4]"
                 label={frame.caption}
+                src={imageSlots.lookbook(index + 1)}
                 tone={frame.tone}
               />
             </div>

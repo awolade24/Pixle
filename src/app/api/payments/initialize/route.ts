@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
         "SITE_URL_NOT_CONFIGURED",
       );
     }
-    const siteUrl = new URL(configuredSiteUrl ?? request.nextUrl.origin);
+    const siteUrl = new URL(configuredSiteUrl || request.nextUrl.origin);
     if (
       !["http:", "https:"].includes(siteUrl.protocol) ||
       siteUrl.username ||

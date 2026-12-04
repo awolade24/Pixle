@@ -164,8 +164,9 @@ the same fragment-based handoff.
 Orders and development inventory are stored through the `CheckoutRepository`
 interface in `src/server/order-repository.ts`. The current implementation
 persists to a local JSON file and serializes writes within one Node process.
-It is for local development and single-process preview environments only; it
-is not a production database and is not safe for multiple server instances.
+When the project directory is read-only it falls back to temporary storage
+with a one-time warning; that data is not durable across serverless instances.
+It is not a production database or safe for multiple server instances.
 Replace it with a transactional database implementation before production.
 Stock is reserved when a pending order is created, released when an attempt
 fails, is cancelled, or expires, and consumed only when payment is verified.
@@ -218,11 +219,9 @@ delivery monitoring, retry policy, and privacy controls before launch.
 Products and the three editorial collections are in
 `src/data/mock-products.ts`, exposed through `src/data/catalog.ts`. Product
 definitions include prices in NGN, sizes, fits, colors, stock, fabrics,
-composition, care, and image alt text. Product images are currently neutral
-placeholders. To replace them, add optimized image assets under `public/` and
-set the product image `src` values in the seed data; keep portrait imagery at a
-4:5 ratio and provide meaningful alt text. The catalog interface is the seam
-for a future CMS or database.
+composition, care, and image alt text. Product and editorial image slots are
+mapped in `src/config/images.ts`. Missing files retain neutral stone
+placeholders. `npm run check-images` lists expected paths and presence.
 
 ## Phase 5 pages and preview services
 
@@ -252,3 +251,44 @@ estimates.
 Visit `/design` to review the design tokens, type scale, buttons, product
 cards, section treatments, and supplied Pixzle Couture logo variants. The
 original supplied logo artwork is preserved under `public/brand/`.
+
+## Adding images
+
+Replace files without changing code; use the paths below and keep filenames
+lowercase. JPG, JPEG, PNG and WebP are accepted. Use about 80% quality and keep
+each file under 400 KB.
+
+- Product slots: `public/images/products/<product-slug>/1.jpg` through
+  `4.jpg`; 4:5 portrait, minimum 1600 × 2000.
+- Home hero: `public/images/hero/home.jpg`; 16:9, minimum 2400 × 1350.
+- Collections: `public/images/collections/<collection-slug>.jpg`.
+- Lookbook: `public/images/lookbook/01.jpg`, `02.jpg`, and onward; minimum
+  2000 px on the long edge.
+
+Centralized alt text and paths are in `src/config/images.ts`; product alt
+overrides belong there too.
+
+## Connect to GitHub
+
+Create an empty GitHub repository, then connect and push the `master` branch.
+Never commit `.env.local`; set deployment secrets in the hosting provider.
+
+```powershell
+git remote add origin https://github.com/<account>/<repository>.git
+git push -u origin master
+```
+
+## Deploy a client demo
+
+Import the repository into Vercel and set `DEMO_MODE=true`. Optionally set
+`DEMO_PASSWORD` to enable the HTTP Basic Auth gate. Demo mode displays a
+preview notice, forces mock payments, adds noindex/nofollow and disallows
+crawling. Local JSON can be temporary on serverless hosts; use a database for
+persistent shared demo orders.
+
+## Before going live
+
+Complete `LAUNCH-CHECKLIST.md` before production. Disable demo mode only after
+production storage, real email, approved legal copy, domain, monitoring,
+backups and Paystack live credentials/webhook are configured. Enquiry forms do
+not accept file uploads; no upload types or sizes are accepted.

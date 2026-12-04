@@ -1,9 +1,8 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { checkoutRateLimits } from "@/config/checkout";
 import { jsonError, jsonSuccess } from "@/server/http";
 import { checkoutRateLimiter, getRateLimitIdentity } from "@/server/rate-limit";
+import { readLocalJson, writeLocalJson } from "@/server/local-json-storage";
 
 export const runtime = "nodejs";
 
@@ -19,31 +18,16 @@ async function saveSubscriber(email: string) {
   await previous;
   try {
     const file = path.join(process.cwd(), ".data", "newsletter.json");
-    let subscribers: Subscriber[] = [];
-    try {
-      subscribers = JSON.parse(await readFile(file, "utf8")) as Subscriber[];
-    } catch (error) {
-      if (
-        !error ||
-        typeof error !== "object" ||
-        !("code" in error) ||
-        error.code !== "ENOENT"
-      ) {
-        throw error;
-      }
-    }
+    const subscribers = (await readLocalJson<Subscriber[]>(file)) ?? [];
     if (subscribers.some((subscriber) => subscriber.email === email)) return false;
-    await mkdir(path.dirname(file), { recursive: true });
-    const temporary = `${file}.${randomUUID()}.tmp`;
-    await writeFile(
-      temporary,
+    await writeLocalJson(
+      file,
       JSON.stringify(
         [...subscribers, { email, createdAt: new Date().toISOString() }],
         null,
         2,
       ),
     );
-    await rename(temporary, file);
     return true;
   } finally {
     release();

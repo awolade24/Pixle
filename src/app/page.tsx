@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/catalog/product-card";
+import { ImageWithFallback } from "@/components/content/image-with-fallback";
 import { NewsletterPreview } from "@/components/forms/newsletter-preview";
 import { getCollections, getProducts } from "@/data/catalog";
 import { productCategories } from "@/types/catalog";
+import { imageSlots } from "@/config/images";
 
 export const metadata: Metadata = {
   title: "Considered Menswear",
@@ -51,6 +53,9 @@ export default function HomePage() {
               caption="Autumn tailoring / Campaign image"
               className="min-h-[520px]"
               inverse
+              priority
+              sizes="(max-width: 767px) 100vw, 42vw"
+              src={imageSlots.homeHero}
             />
           </div>
         </div>
@@ -86,17 +91,16 @@ export default function HomePage() {
                 key={collection.slug}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-stone">
-                  <div
-                    className={`absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
-                      index === 1 ? "bg-charcoal" : "bg-stone"
-                    }`}
-                  />
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-[8%] border ${
-                      index === 1 ? "border-pearl/20" : "border-noir/15"
-                    }`}
-                  />
+                  <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                    <EditorialPlaceholder
+                      alt={`${collection.name}, collection image`}
+                      caption={collection.description}
+                      className="h-full w-full"
+                      inverse={index === 1}
+                      sizes="(max-width: 639px) calc(100vw - 3rem), (max-width: 1023px) calc(50vw - 2rem), 33vw"
+                      src={imageSlots.collection(collection.slug)}
+                    />
+                  </div>
                   <p
                     className={`absolute left-6 top-6 text-[9px] uppercase tracking-[0.16em] ${
                       index === 1 ? "text-pearl/80" : "text-charcoal"
@@ -164,10 +168,9 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-10 grid grid-flow-col auto-cols-[78%] gap-5 overflow-x-auto pb-5 sm:auto-cols-[44%] md:grid-flow-row md:grid-cols-4 md:auto-cols-auto md:overflow-visible md:pb-0 md:gap-6">
-            {featuredProducts.map((product, index) => (
+            {featuredProducts.map((product) => (
               <ProductCard
                 key={product.slug}
-                priority={index === 0}
                 product={product}
               />
             ))}
@@ -230,11 +233,14 @@ export default function HomePage() {
               caption="Lookbook / Form and proportion"
               className="aspect-[4/5]"
               inverse
+              src={imageSlots.lookbook(1)}
             />
             <EditorialPlaceholder
               caption="Lookbook / Cloth and detail"
               className="aspect-[4/5] sm:mt-16"
               inverse
+              sizes="(max-width: 767px) 100vw, 40vw"
+              src={imageSlots.lookbook(2)}
             />
           </div>
         </div>
@@ -267,36 +273,50 @@ function EditorialPlaceholder({
   caption,
   className,
   inverse = false,
+  src,
+  priority = false,
+  alt = caption,
+  sizes = "(max-width: 767px) 100vw, 60vw",
 }: {
   caption: string;
   className: string;
   inverse?: boolean;
+  src?: string;
+  priority?: boolean;
+  alt?: string;
+  sizes?: string;
 }) {
   return (
     <div
-      aria-label={`${caption}. Editorial photography placeholder.`}
       className={`relative flex items-center justify-center overflow-hidden border ${
         inverse
           ? "border-gold/30 bg-charcoal text-pearl/80"
           : "border-noir/15 bg-stone text-charcoal"
       } ${className}`}
-      role="img"
+      aria-label={src ? undefined : `${caption}. Editorial photography placeholder.`}
+      role={src ? undefined : "img"}
     >
-      <div
-        aria-hidden="true"
-        className={`absolute inset-[6%] border ${
-          inverse ? "border-pearl/15" : "border-noir/15"
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`absolute left-1/2 top-[6%] h-[88%] w-px ${
-          inverse ? "bg-gold/25" : "bg-noir/10"
-        }`}
-      />
-      <span className="relative px-6 text-center text-[9px] uppercase tracking-[0.16em]">
-        {caption}
-      </span>
+      {src ? (
+        <ImageWithFallback
+          alt={alt}
+          fallback={
+            <div aria-label={`${alt}. Editorial photography placeholder.`} className="absolute inset-0 flex items-center justify-center" role="img">
+              <div aria-hidden="true" className={`absolute inset-[6%] border ${inverse ? "border-pearl/15" : "border-noir/15"}`} />
+              <div aria-hidden="true" className={`absolute left-1/2 top-[6%] h-[88%] w-px ${inverse ? "bg-gold/25" : "bg-noir/10"}`} />
+              <span className="relative px-6 text-center text-[9px] uppercase tracking-[0.16em]">{caption}</span>
+            </div>
+          }
+          priority={priority}
+          sizes={sizes}
+          src={src}
+        />
+      ) : (
+        <>
+          <div aria-hidden="true" className={`absolute inset-[6%] border ${inverse ? "border-pearl/15" : "border-noir/15"}`} />
+          <div aria-hidden="true" className={`absolute left-1/2 top-[6%] h-[88%] w-px ${inverse ? "bg-gold/25" : "bg-noir/10"}`} />
+          <span className="relative px-6 text-center text-[9px] uppercase tracking-[0.16em]">{caption}</span>
+        </>
+      )}
     </div>
   );
 }

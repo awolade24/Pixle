@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { checkoutRateLimits } from "@/config/checkout";
 import { jsonError, jsonSuccess } from "@/server/http";
 import { checkoutRateLimiter, getRateLimitIdentity } from "@/server/rate-limit";
+import { readLocalJson, writeLocalJson } from "@/server/local-json-storage";
+import { isHoneypotFilled } from "@/server/honeypot";
 
 export const runtime = "nodejs";
 
@@ -33,23 +34,8 @@ async function saveEnquiry(enquiry: Enquiry) {
   await previous;
   try {
     const file = path.join(process.cwd(), ".data", "enquiries.json");
-    let existing: Enquiry[] = [];
-    try {
-      existing = JSON.parse(await readFile(file, "utf8")) as Enquiry[];
-    } catch (error) {
-      if (
-        !error ||
-        typeof error !== "object" ||
-        !("code" in error) ||
-        error.code !== "ENOENT"
-      ) {
-        throw error;
-      }
-    }
-    await mkdir(path.dirname(file), { recursive: true });
-    const temporary = `${file}.${randomUUID()}.tmp`;
-    await writeFile(temporary, JSON.stringify([...existing, enquiry], null, 2));
-    await rename(temporary, file);
+    const existing = (await readLocalJson<Enquiry[]>(file)) ?? [];
+    await writeLocalJson(file, JSON.stringify([...existing, enquiry], null, 2));
   } finally {
     release();
   }
@@ -88,6 +74,9 @@ export async function POST(request: Request) {
     !isText(body.subject, 2, 120) ||
     !isText(body.message, 10, 4000)
   ) {
+    return jsonError("Please check the details in your note.", 400, "INVALID_ENQUIRY");
+  }
+  if (isHoneypotFilled(body.website)) {
     return jsonError("Please check the details in your note.", 400, "INVALID_ENQUIRY");
   }
 

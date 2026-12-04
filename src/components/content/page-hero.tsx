@@ -1,3 +1,5 @@
+import { ImageWithFallback } from "@/components/content/image-with-fallback";
+
 export function PageHero({
   eyebrow,
   title,
@@ -44,35 +46,49 @@ export function EditorialPlaceholder({
   label,
   className = "",
   tone = "stone",
+  src,
+  alt = label,
+  priority = false,
+  sizes = "(max-width: 767px) 100vw, 60vw",
 }: {
   label: string;
   className?: string;
   tone?: "stone" | "charcoal";
+  src?: string;
+  alt?: string;
+  priority?: boolean;
+  sizes?: string;
 }) {
   const dark = tone === "charcoal";
   return (
     <div
-      aria-label={`${label}. Editorial photography placeholder.`}
       className={`relative flex min-h-80 items-center justify-center overflow-hidden ${
         dark ? "bg-charcoal text-pearl" : "bg-stone text-charcoal"
       } ${className}`}
-      role="img"
+      aria-label={src ? undefined : `${label}. Editorial photography placeholder.`}
+      role={src ? undefined : "img"}
     >
-      <div
-        aria-hidden="true"
-        className={`absolute inset-[6%] border ${
-          dark ? "border-pearl/20" : "border-noir/15"
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`absolute left-1/2 top-[6%] h-[88%] w-px ${
-          dark ? "bg-pearl/10" : "bg-noir/10"
-        }`}
-      />
-      <span className="relative max-w-[80%] text-center text-[9px] uppercase tracking-[0.18em]">
-        {label}
-      </span>
+      {src ? (
+        <ImageWithFallback
+          alt={alt}
+          fallback={
+            <div aria-label={`${alt}. Editorial photography placeholder.`} className="absolute inset-0 flex items-center justify-center" role="img">
+              <div aria-hidden="true" className={`absolute inset-[6%] border ${dark ? "border-pearl/20" : "border-noir/15"}`} />
+              <div aria-hidden="true" className={`absolute left-1/2 top-[6%] h-[88%] w-px ${dark ? "bg-pearl/10" : "bg-noir/10"}`} />
+              <span className="relative max-w-[80%] text-center text-[9px] uppercase tracking-[0.18em]">{label}</span>
+            </div>
+          }
+          priority={priority}
+          sizes={sizes}
+          src={src}
+        />
+      ) : (
+        <>
+          <div aria-hidden="true" className={`absolute inset-[6%] border ${dark ? "border-pearl/20" : "border-noir/15"}`} />
+          <div aria-hidden="true" className={`absolute left-1/2 top-[6%] h-[88%] w-px ${dark ? "bg-pearl/10" : "bg-noir/10"}`} />
+          <span className="relative max-w-[80%] text-center text-[9px] uppercase tracking-[0.18em]">{label}</span>
+        </>
+      )}
     </div>
   );
 }

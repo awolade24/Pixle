@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { readLocalJson, writeLocalJson } from "@/server/local-json-storage";
 import { pendingOrderLifetimeMs } from "@/config/checkout";
 import { products } from "@/data/mock-products";
 import { nairaToKobo } from "@/lib/currency";
@@ -109,33 +109,18 @@ export class LocalFileCheckoutRepository implements CheckoutRepository {
   }
 
   private async readState(): Promise<CheckoutState> {
-    try {
-      const content = await readFile(this.dataFile, "utf8");
-      const state = JSON.parse(content) as CheckoutState;
-      const seed = initialState();
-      return {
-        sequence: state.sequence,
-        inventory: { ...seed.inventory, ...state.inventory },
-        orders: state.orders,
-      };
-    } catch (error) {
-      if (
-        error &&
-        typeof error === "object" &&
-        "code" in error &&
-        error.code === "ENOENT"
-      ) {
-        return initialState();
-      }
-      throw error;
-    }
+    const state = await readLocalJson<CheckoutState>(this.dataFile);
+    if (!state) return initialState();
+    const seed = initialState();
+    return {
+      sequence: state.sequence,
+      inventory: { ...seed.inventory, ...state.inventory },
+      orders: state.orders,
+    };
   }
 
   private async writeState(state: CheckoutState) {
-    await mkdir(path.dirname(this.dataFile), { recursive: true });
-    const temporaryFile = `${this.dataFile}.${process.pid}.${randomUUID()}.tmp`;
-    await writeFile(temporaryFile, JSON.stringify(state, null, 2), "utf8");
-    await rename(temporaryFile, this.dataFile);
+    await writeLocalJson(this.dataFile, JSON.stringify(state, null, 2));
   }
 
   async createOrder(input: CreateOrderInput) {

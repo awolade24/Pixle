@@ -11,12 +11,9 @@ const swatchClasses: Record<ColorToken, string> = {
   pearl: "bg-pearl",
 };
 
-type ProductCardProps = {
-  product: Product;
-  priority?: boolean;
-};
+type ProductCardProps = { product: Product };
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="min-w-0">
       <Link
@@ -28,7 +25,6 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           <ProductMedia
             images={product.images}
             name={product.name}
-            priority={priority}
           />
           {product.newSeason && (
             <span className="absolute left-3 top-3 bg-pearl/90 px-2 py-1 text-[9px] uppercase tracking-[0.14em] text-charcoal">

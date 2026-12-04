@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { ImageWithFallback } from "@/components/content/image-with-fallback";
 import type { ProductImage } from "@/types/catalog";
 
 function GalleryFrame({
@@ -25,12 +25,19 @@ function GalleryFrame({
       type="button"
     >
       {image.src ? (
-        <Image
+        <ImageWithFallback
           alt={image.alt}
-          className={`object-cover transition-transform duration-500 ${
-            zoomed ? "scale-150 cursor-zoom-out" : "scale-100"
-          }`}
-          fill
+          className={`object-cover transition-transform duration-500 ${zoomed ? "scale-150 cursor-zoom-out" : "scale-100"}`}
+          fallback={
+            <>
+              <div aria-hidden="true" className={`absolute inset-[8%] border transition-transform duration-500 ${zoomed ? "scale-125 border-charcoal/25" : "border-charcoal/15"}`} />
+              <div aria-hidden="true" className="absolute left-1/2 top-[8%] h-[84%] w-px bg-charcoal/10" />
+              <span aria-label={`${image.alt}. Photography placeholder.`} className="absolute inset-0 flex flex-col items-center justify-center bg-stone px-8 text-center text-[10px] uppercase tracking-[0.16em] text-charcoal" role="img">
+                {name}
+                <span className="mt-3 text-[9px] tracking-[0.12em]">{image.caption}</span>
+              </span>
+            </>
+          }
           sizes="(max-width: 767px) 100vw, 58vw"
           src={image.src}
         />
@@ -114,10 +121,10 @@ export function ProductGallery({
               type="button"
             >
               {image.src ? (
-                <Image
+                <ImageWithFallback
                   alt=""
                   className="object-cover"
-                  fill
+                  fallback={<span aria-hidden="true" className="absolute inset-2 border border-charcoal/20" />}
                   sizes="88px"
                   src={image.src}
                 />

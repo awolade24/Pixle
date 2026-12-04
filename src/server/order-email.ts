@@ -1,7 +1,7 @@
 import type { OrderRecord } from "@/types/checkout";
 
 export async function sendOrderConfirmation(order: OrderRecord) {
-  const siteUrl = new URL(process.env.SITE_URL ?? "http://localhost:3000");
+  const siteUrl = new URL(process.env.SITE_URL || "http://localhost:3000");
   const confirmationUrl = new URL("/checkout/confirmation", siteUrl);
   confirmationUrl.searchParams.set("order", order.orderNumber);
   confirmationUrl.hash = new URLSearchParams({
