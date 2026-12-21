@@ -5,6 +5,7 @@ import { Minus, Plus, X } from "lucide-react";
 import type { Product } from "@/types/catalog";
 import type { BagItem } from "@/store/bag-store";
 import { formatPrice } from "@/lib/currency";
+import { MAX_BAG_QUANTITY } from "@/store/bag-store";
 import { ProductMedia } from "@/components/catalog/product-media";
 
 type BagLineItemProps = {
@@ -82,7 +83,8 @@ export function BagLineItem({
             </span>
             <button
               aria-label={`Increase ${product.name} quantity`}
-              className="inline-flex min-h-9 min-w-9 items-center justify-center"
+              className="inline-flex min-h-9 min-w-9 items-center justify-center disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={item.quantity >= MAX_BAG_QUANTITY || item.quantity >= product.stockQuantity}
               onClick={() => onQuantityChange(item.key, item.quantity + 1)}
               type="button"
             >
